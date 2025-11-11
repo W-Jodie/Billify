@@ -37,6 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = "<div class='alert alert-danger text-center'>❌ Erreur : " . $e->getMessage() . "</div>";
     }
 }
+    // Récupérer les prestations disponibles
+    $sqlPrest = "SELECT * FROM catalogue_prestations";
+    $prestations = $pdo->query($sqlPrest)->fetchAll(PDO::FETCH_ASSOC);
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -47,6 +51,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="../public/css/custom.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg bg-primary navbar-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="factures.php">Billify</a>
+        <div class="navbar-nav">
+        <a class="nav-link" href="ajouter_facture.php">Créer une facture</a>
+        <a class="nav-link" href="factures.php">Liste des factures</a>
+        </div>
+    </div>
+    </nav>
 
 <div class="container mt-5 mb-5">
     <div class="card shadow-lg">
@@ -86,10 +100,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <hr>
 
                 <h4 class="text-success mt-4 mb-3">Prestations</h4>
-                <table id="prestationsTable" class="table table-bordered align-middle">
-                    <thead class="table-primary">
+                <table id="prestationsTable" class="table table-striped">
+                    <thead>
                         <tr>
-                            <th>Désignation</th>
+                            <th>Prestation</th>
                             <th>Quantité</th>
                             <th>Prix unitaire (€)</th>
                             <th></th>
@@ -97,12 +111,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </thead>
                     <tbody>
                         <tr>
-                            <td><input type="text" name="designation[]" class="form-control" required></td>
-                            <td><input type="number" name="quantite[]" class="form-control" min="1" value="1" required></td>
-                            <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
-                            <td class="text-center">
-                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="supprimerLigne(this)">❌</button>
+                            <td>
+                                <select name="designation[]" class="form-select" onchange="majPrix(this)">
+                                    <option value="">-- Choisir une prestation --</option>
+                                    <?php foreach ($prestations as $p): ?>
+                                        <option value="<?= htmlspecialchars($p['nom']) ?>"
+                                                data-prix="<?= $p['prix_defaut'] ?>">
+                                            <?= htmlspecialchars($p['nom']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
                             </td>
+                            <td><input type="number" name="quantite[]" min="1" value="1" class="form-control" required></td>
+                            <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
+                            <td><button type="button" class="btn btn-danger" onclick="supprimerLigne(this)">❌</button></td>
                         </tr>
                     </tbody>
                 </table>
@@ -121,12 +143,20 @@ function ajouterLigne() {
     const tbody = document.querySelector('#prestationsTable tbody');
     const tr = document.createElement('tr');
     tr.innerHTML = `
-        <td><input type="text" name="designation[]" class="form-control" required></td>
-        <td><input type="number" name="quantite[]" class="form-control" min="1" value="1" required></td>
-        <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
-        <td class="text-center">
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="supprimerLigne(this)">❌</button>
+        <td>
+            <select name="designation[]" class="form-select" onchange="majPrix(this)">
+                <option value="">-- Choisir une prestation --</option>
+                <?php foreach ($prestations as $p): ?>
+                    <option value="<?= htmlspecialchars($p['nom']) ?>"
+                            data-prix="<?= $p['prix_defaut'] ?>">
+                        <?= htmlspecialchars($p['nom']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
         </td>
+        <td><input type="number" name="quantite[]" min="1" value="1" class="form-control" required></td>
+        <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
+        <td><button type="button" class="btn btn-danger" onclick="supprimerLigne(this)">❌</button></td>
     `;
     tbody.appendChild(tr);
 }
@@ -134,7 +164,16 @@ function ajouterLigne() {
 function supprimerLigne(button) {
     button.closest('tr').remove();
 }
+
+function majPrix(select) {
+    const prix = select.options[select.selectedIndex].dataset.prix;
+    const inputPrix = select.closest('tr').querySelector('input[name="prix_unitaire[]"]');
+    if (prix) {
+        inputPrix.value = prix;
+    }
+}
 </script>
+
 
 </body>
 </html>

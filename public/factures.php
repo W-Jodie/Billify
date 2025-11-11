@@ -21,6 +21,16 @@ $factures = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <link href="../public/css/custom.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+    
+    <nav class="navbar navbar-expand-lg bg-primary navbar-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="factures.php">Billify</a>
+        <div class="navbar-nav">
+        <a class="nav-link" href="ajouter_facture.php">Créer une facture</a>
+        <a class="nav-link" href="factures.php">Liste des factures</a>
+        </div>
+    </div>
+    </nav>
 
   <div class="container mt-5">
     <div class="d-flex justify-content-between align-items-center mb-4">

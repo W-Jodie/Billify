@@ -35,6 +35,16 @@ $prestations = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body class="bg-light">
 
+    <nav class="navbar navbar-expand-lg bg-primary navbar-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="factures.php">Billify</a>
+        <div class="navbar-nav">
+        <a class="nav-link" href="ajouter_facture.php">Créer une facture</a>
+        <a class="nav-link" href="factures.php">Liste des factures</a>
+        </div>
+    </div>
+    </nav>
+
 <div class="container mt-5 mb-5">
     <div class="card shadow-lg">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
@@ -74,8 +84,8 @@ $prestations = $stmt2->fetchAll(PDO::FETCH_ASSOC);
             </table>
 
             <div class="mt-4 text-end">
-                <h5>Total HT : <span class="text-secondary"><?= number_format($facture['total_ht'], 2, ',', ' ') ?> €</span></h5>
-                <h5>TVA (20%) : <span class="text-secondary"><?= number_format($facture['total_tva'], 2, ',', ' ') ?> €</span></h5>
+                <h5>Total HT : <span class="text-dark"><?= number_format($facture['total_ht'], 2, ',', ' ') ?> €</span></h5>
+                <h5>TVA (20%) : <span class="text-dark"><?= number_format($facture['total_tva'], 2, ',', ' ') ?> €</span></h5>
                 <h4 class="text-success fw-bold">Total TTC : <?= number_format($facture['total_ttc'], 2, ',', ' ') ?> €</h4>
             </div>
         </div>
