@@ -21,7 +21,7 @@ $factures = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <link href="../public/css/custom.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-    
+
     <nav class="navbar navbar-expand-lg bg-primary navbar-dark mb-4">
     <div class="container-fluid">
         <a class="navbar-brand" href="factures.php">Billify</a>
