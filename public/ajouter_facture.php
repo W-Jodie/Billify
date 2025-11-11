@@ -8,7 +8,7 @@ $message = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        // --- 1. Créer le client ---
+        // 1️⃣ Créer le client
         $client = new Client(
             $_POST['nom'],
             $_POST['adresse'],
@@ -17,25 +17,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         $client->save($pdo);
 
-        // --- 2. Créer la facture ---
+        // 2️⃣ Créer la facture
         $facture = new Facture($client->getId());
 
-        // --- 3. Ajouter les prestations ---
+        // 3️⃣ Ajouter les prestations
         foreach ($_POST['designation'] as $index => $designation) {
             if (!empty($designation)) {
                 $quantite = (int) $_POST['quantite'][$index];
                 $prix = (float) $_POST['prix_unitaire'][$index];
-
                 $prestation = new Prestation($designation, $quantite, $prix);
                 $facture->ajouterPrestation($prestation);
             }
         }
 
-        // --- 4. Sauvegarder la facture complète ---
+        // 4️⃣ Sauvegarder la facture complète
         $facture->save($pdo);
-        $message = "✅ Facture créée avec succès pour " . htmlspecialchars($_POST['nom']);
+        $message = "<div class='alert alert-success text-center'>✅ Facture créée avec succès pour <strong>" . htmlspecialchars($_POST['nom']) . "</strong></div>";
     } catch (Exception $e) {
-        $message = "❌ Erreur : " . $e->getMessage();
+        $message = "<div class='alert alert-danger text-center'>❌ Erreur : " . $e->getMessage() . "</div>";
     }
 }
 ?>
@@ -44,78 +43,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Créer une facture - Billify</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f9f9f9; padding: 30px; }
-        h1 { color: #333; }
-        form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        label { display: block; margin-top: 10px; font-weight: bold; }
-        input[type=text], input[type=email], input[type=number] {
-            width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px;
-        }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
-        th { background-color: #009879; color: white; }
-        button { background-color: #009879; color: white; border: none; padding: 10px 15px; margin-top: 15px; border-radius: 5px; cursor: pointer; }
-        button:hover { background-color: #007f63; }
-        .message { margin-bottom: 20px; font-weight: bold; }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/morph/bootstrap.min.css" rel="stylesheet">
+    <link href="../public/css/custom.css" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 
-<h1>Créer une nouvelle facture</h1>
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">🧾 Créer une nouvelle facture</h3>
+            <a href="factures.php" class="btn btn-light btn-sm fw-bold">⬅ Retour</a>
+        </div>
 
-<?php if ($message): ?>
-    <div class="message"><?= $message ?></div>
-<?php endif; ?>
+        <div class="card-body">
+            <?= $message ?>
 
-<form method="POST">
+            <form method="POST">
+                <h4 class="text-success mt-3 mb-3">Informations client</h4>
 
-    <h2>Informations client</h2>
-    <label>Nom :</label>
-    <input type="text" name="nom" required>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom</label>
+                        <input type="text" name="nom" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control">
+                    </div>
+                </div>
 
-    <label>Adresse :</label>
-    <input type="text" name="adresse">
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Adresse</label>
+                        <input type="text" name="adresse" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">SIRET</label>
+                        <input type="text" name="siret" class="form-control">
+                    </div>
+                </div>
 
-    <label>Email :</label>
-    <input type="email" name="email">
+                <hr>
 
-    <label>SIRET :</label>
-    <input type="text" name="siret">
+                <h4 class="text-success mt-4 mb-3">Prestations</h4>
+                <table id="prestationsTable" class="table table-bordered align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Désignation</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire (€)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="designation[]" class="form-control" required></td>
+                            <td><input type="number" name="quantite[]" class="form-control" min="1" value="1" required></td>
+                            <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="supprimerLigne(this)">❌</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
 
-    <h2>Prestations</h2>
-    <table id="prestationsTable">
-        <thead>
-            <tr>
-                <th>Désignation</th>
-                <th>Quantité</th>
-                <th>Prix unitaire (€)</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><input type="text" name="designation[]" required></td>
-                <td><input type="number" name="quantite[]" min="1" value="1" required></td>
-                <td><input type="number" step="0.01" name="prix_unitaire[]" required></td>
-                <td><button type="button" onclick="supprimerLigne(this)">❌</button></td>
-            </tr>
-        </tbody>
-    </table>
-
-    <button type="button" onclick="ajouterLigne()">➕ Ajouter une prestation</button><br>
-    <button type="submit">💾 Enregistrer la facture</button>
-</form>
+                <div class="d-flex justify-content-between mt-3">
+                    <button type="button" class="btn btn-outline-success fw-bold" onclick="ajouterLigne()">➕ Ajouter une prestation</button>
+                    <button type="submit" class="btn btn-primary fw-bold">💾 Enregistrer la facture</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <script>
 function ajouterLigne() {
     const tbody = document.querySelector('#prestationsTable tbody');
     const tr = document.createElement('tr');
     tr.innerHTML = `
-        <td><input type="text" name="designation[]" required></td>
-        <td><input type="number" name="quantite[]" min="1" value="1" required></td>
-        <td><input type="number" step="0.01" name="prix_unitaire[]" required></td>
-        <td><button type="button" onclick="supprimerLigne(this)">❌</button></td>
+        <td><input type="text" name="designation[]" class="form-control" required></td>
+        <td><input type="number" name="quantite[]" class="form-control" min="1" value="1" required></td>
+        <td><input type="number" step="0.01" name="prix_unitaire[]" class="form-control" required></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="supprimerLigne(this)">❌</button>
+        </td>
     `;
     tbody.appendChild(tr);
 }
@@ -124,9 +135,6 @@ function supprimerLigne(button) {
     button.closest('tr').remove();
 }
 </script>
-
-<br>
-<a href="factures.php">⬅ Retour à la liste des factures</a>
 
 </body>
 </html>

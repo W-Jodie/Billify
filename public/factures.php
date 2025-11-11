@@ -15,47 +15,46 @@ $factures = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Liste des factures - Billify</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 30px; }
-        h1 { color: #333; }
-        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
-        th { background-color: #009879; color: white; }
-        tr:hover { background-color: #f1f1f1; }
-        a { color: #009879; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-    </style>
+  <meta charset="UTF-8">
+  <title>Liste des factures - Billify</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/morph/bootstrap.min.css" rel="stylesheet">
+  <link href="../public/css/custom.css" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 
-<h1>Liste des factures</h1>
+  <div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="text-primary">💼 Liste des factures</h1>
+      <a href="ajouter_facture.php" class="btn btn-success fw-bold">+ Nouvelle facture</a>
+    </div>
 
-<table>
-    <thead>
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-primary">
         <tr>
-            <th>ID</th>
-            <th>Date</th>
-            <th>Client</th>
-            <th>Email</th>
-            <th>Total TTC (€)</th>
-            <th>Détails</th>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Client</th>
+          <th>Email</th>
+          <th>Total TTC (€)</th>
+          <th>Détails</th>
         </tr>
-    </thead>
-    <tbody>
+      </thead>
+      <tbody>
         <?php foreach ($factures as $facture): ?>
-            <tr>
-                <td><?= htmlspecialchars($facture['facture_id']) ?></td>
-                <td><?= htmlspecialchars($facture['date_facture']) ?></td>
-                <td><?= htmlspecialchars($facture['client_nom']) ?></td>
-                <td><?= htmlspecialchars($facture['email']) ?></td>
-                <td><?= number_format($facture['total_ttc'], 2, ',', ' ') ?></td>
-                <td><a href="facture_detail.php?id=<?= $facture['facture_id'] ?>">Voir</a></td>
-            </tr>
+          <tr>
+            <td><?= htmlspecialchars($facture['facture_id']) ?></td>
+            <td><?= htmlspecialchars($facture['date_facture']) ?></td>
+            <td><?= htmlspecialchars($facture['client_nom']) ?></td>
+            <td><?= htmlspecialchars($facture['email']) ?></td>
+            <td><strong><?= number_format($facture['total_ttc'], 2, ',', ' ') ?></strong></td>
+            <td>
+              <a href="facture_detail.php?id=<?= $facture['facture_id'] ?>" class="btn btn-outline-primary btn-sm">Voir</a>
+            </td>
+          </tr>
         <?php endforeach; ?>
-    </tbody>
-</table>
+      </tbody>
+    </table>
+  </div>
 
 </body>
 </html>

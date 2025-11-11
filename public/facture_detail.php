@@ -16,7 +16,7 @@ $stmt->execute([$facture_id]);
 $facture = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$facture) {
-    die("❌ Facture introuvable.");
+    die("<div class='alert alert-danger text-center mt-5'>❌ Facture introuvable.</div>");
 }
 
 // Récupérer les prestations de cette facture
@@ -29,55 +29,64 @@ $prestations = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Détails de la facture</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #fafafa; padding: 30px; }
-        h1, h2 { color: #333; }
-        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        th, td { padding: 10px; border-bottom: 1px solid #ccc; text-align: left; }
-        th { background: #009879; color: white; }
-        a { color: #009879; text-decoration: none; }
-    </style>
+    <title>Détails de la facture - Billify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.3/dist/morph/bootstrap.min.css" rel="stylesheet">
+    <link href="../public/css/custom.css" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 
-<h1>Facture n°<?= $facture['id'] ?> - <?= htmlspecialchars($facture['client_nom']) ?></h1>
-<p><strong>Date :</strong> <?= $facture['date_facture'] ?></p>
-<p><strong>Email :</strong> <?= $facture['email'] ?></p>
-<p><strong>Adresse :</strong> <?= $facture['adresse'] ?></p>
-<p><strong>SIRET :</strong> <?= $facture['siret'] ?></p>
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Facture n°<?= $facture['id'] ?></h3>
+            <a href="factures.php" class="btn btn-light btn-sm fw-bold">⬅ Retour</a>
+        </div>
 
-<h2>Prestations</h2>
-<table>
-    <thead>
-        <tr>
-            <th>Désignation</th>
-            <th>Quantité</th>
-            <th>Prix unitaire (€)</th>
-            <th>Total (€)</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php foreach ($prestations as $p): ?>
-            <tr>
-                <td><?= htmlspecialchars($p['designation']) ?></td>
-                <td><?= htmlspecialchars($p['quantite']) ?></td>
-                <td><?= number_format($p['prix_unitaire'], 2, ',', ' ') ?></td>
-                <td><?= number_format($p['quantite'] * $p['prix_unitaire'], 2, ',', ' ') ?></td>
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
+        <div class="card-body">
+            <h4 class="text-primary mb-3"><?= htmlspecialchars($facture['client_nom']) ?></h4>
+            <p><strong>Date :</strong> <?= htmlspecialchars($facture['date_facture']) ?></p>
+            <p><strong>Email :</strong> <?= htmlspecialchars($facture['email']) ?></p>
+            <p><strong>Adresse :</strong> <?= htmlspecialchars($facture['adresse']) ?></p>
+            <p><strong>SIRET :</strong> <?= htmlspecialchars($facture['siret']) ?></p>
 
-<h3>Total HT : <?= number_format($facture['total_ht'], 2, ',', ' ') ?> €</h3>
-<h3>TVA (20%) : <?= number_format($facture['total_tva'], 2, ',', ' ') ?> €</h3>
-<h2>Total TTC : <?= number_format($facture['total_ttc'], 2, ',', ' ') ?> €</h2>
+            <hr>
 
-<br>
-<br><br>
-<a href="export_pdf.php?id=<?= $facture['id'] ?>" target="_blank">📄 Télécharger la facture en PDF</a>
-<br><br>
-<a href="factures.php">⬅ Retour à la liste des factures</a>
+            <h5 class="mt-4 mb-3 text-success">Prestations</h5>
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Désignation</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire (€)</th>
+                        <th>Total (€)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($prestations as $p): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($p['designation']) ?></td>
+                            <td><?= htmlspecialchars($p['quantite']) ?></td>
+                            <td><?= number_format($p['prix_unitaire'], 2, ',', ' ') ?></td>
+                            <td><?= number_format($p['quantite'] * $p['prix_unitaire'], 2, ',', ' ') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <div class="mt-4 text-end">
+                <h5>Total HT : <span class="text-secondary"><?= number_format($facture['total_ht'], 2, ',', ' ') ?> €</span></h5>
+                <h5>TVA (20%) : <span class="text-secondary"><?= number_format($facture['total_tva'], 2, ',', ' ') ?> €</span></h5>
+                <h4 class="text-success fw-bold">Total TTC : <?= number_format($facture['total_ttc'], 2, ',', ' ') ?> €</h4>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-end gap-3">
+            <a href="export_pdf_dompdf.php?id=<?= $facture['id'] ?>" target="_blank" class="btn btn-outline-primary">
+                📄 Télécharger PDF
+            </a>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>
