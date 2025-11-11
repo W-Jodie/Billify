@@ -74,6 +74,9 @@ $prestations = $stmt2->fetchAll(PDO::FETCH_ASSOC);
 <h2>Total TTC : <?= number_format($facture['total_ttc'], 2, ',', ' ') ?> €</h2>
 
 <br>
+<br><br>
+<a href="export_pdf.php?id=<?= $facture['id'] ?>" target="_blank">📄 Télécharger la facture en PDF</a>
+<br><br>
 <a href="factures.php">⬅ Retour à la liste des factures</a>
 
 </body>
